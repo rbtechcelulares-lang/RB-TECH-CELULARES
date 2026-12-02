@@ -343,27 +343,21 @@
   },
   "popup": {
     "ativo": true,
-    "selo": "Só esta semana",
+    "selo": "somente ate sabado",
     "titulo": "SUA CHANCE DE ENCONOMIZAR AINDA MAIS NA BLACK",
     "texto": "Toque em \"Salvar meu cupom\" e Brinde  compra de qualquer iPhone Novo ou seminovo.",
-    "cupom": "BLACKJV",
+    "cupom": "FINALEIRA DA BLACK",
     "botaoTexto": "Salvar meu cupom",
     "acao": "vitrine",
     "produtoId": "",
     "link": "",
-    "imagem": "img/promo/popup-mwmn1i7e.jpg",
+    "imagem": "",
     "frequencia": "sessao",
     "atraso": 4,
     "inicio": "",
     "fim": "",
     "mensagem": "Olá! Quero ativar meu cupom *{cupom}* da promoção \"{titulo}\". 🎟️",
-    "desconto": 50,
-    "imagemAjuste": {
-      "formato": "0.75",
-      "x": 50,
-      "y": 50,
-      "zoom": 1
-    }
+    "desconto": 50
   },
   "bateriaLinha": {
     "11": "78% a 80%",
