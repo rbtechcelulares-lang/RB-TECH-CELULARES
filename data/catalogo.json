@@ -516,7 +516,7 @@
       "preco": 1115,
       "precoAntigo": 1599,
       "garantia": "90 dias",
-      "disponivel": true,
+      "disponivel": false,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
       "checklist": {
@@ -563,7 +563,7 @@
       "preco": 1299,
       "precoAntigo": 0,
       "garantia": "90 dias",
-      "disponivel": true,
+      "disponivel": false,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
       "checklist": {
@@ -608,7 +608,7 @@
       "precoAntigo": 0,
       "garantia": "90 dias",
       "destaque": false,
-      "disponivel": true,
+      "disponivel": false,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
       "checklist": {
