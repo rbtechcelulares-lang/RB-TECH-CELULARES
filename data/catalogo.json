@@ -344,9 +344,9 @@
   "popup": {
     "ativo": true,
     "selo": "somente ate sabado",
-    "titulo": "SUA CHANCE DE ENCONOMIZAR AINDA MAIS NA BLACK",
+    "titulo": "SUA CHANCE DE ENCONOMIZAR AINDA MAIS NA BLACK E GANHAR FONE DE BRINDE ",
     "texto": "Toque em \"Salvar meu cupom\" e Brinde  compra de qualquer iPhone Novo ou seminovo.",
-    "cupom": "FINALEIRA DA BLACK",
+    "cupom": "MEUIPHONE",
     "botaoTexto": "Salvar meu cupom",
     "acao": "vitrine",
     "produtoId": "",
@@ -354,10 +354,10 @@
     "imagem": "",
     "frequencia": "sessao",
     "atraso": 4,
-    "inicio": "",
-    "fim": "",
+    "inicio": "2026-12-09",
+    "fim": "2026-12-12",
     "mensagem": "Olá! Quero ativar meu cupom *{cupom}* da promoção \"{titulo}\". 🎟️",
-    "desconto": 50
+    "desconto": 100
   },
   "bateriaLinha": {
     "11": "78% a 80%",
