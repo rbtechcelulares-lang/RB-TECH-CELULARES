@@ -342,7 +342,7 @@
     "texto": "+ 4 BRINDES EXCLUSIVOS - MELHOR PREÇO DO BRASIL!  - Ultimas unidades disponíveis "
   },
   "popup": {
-    "ativo": true,
+    "ativo": false,
     "selo": "somente ate sabado",
     "titulo": "SUA CHANCE DE ENCONOMIZAR AINDA MAIS NA BLACK E GANHAR FONE DE BRINDE ",
     "texto": "Toque em \"Salvar meu cupom\" e Brinde  compra de qualquer iPhone Novo ou seminovo.",
@@ -911,9 +911,9 @@
       "corHex": "#f2eee9",
       "condicao": "Seminovo",
       "bateria": null,
-      "preco": 1999,
+      "preco": 1897,
       "precoAntigo": 2100,
-      "garantia": "90 dias",
+      "garantia": "6 meses",
       "disponivel": true,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
@@ -1004,7 +1004,7 @@
       "preco": 2550,
       "precoAntigo": 288,
       "garantia": "6 meses",
-      "disponivel": true,
+      "disponivel": false,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
       "checklist": {
@@ -1051,7 +1051,6 @@
       "preco": 2600,
       "precoAntigo": 0,
       "garantia": "90 dias",
-      "destaque": false,
       "disponivel": false,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
@@ -1081,7 +1080,8 @@
           "nota": ""
         }
       },
-      "encomenda": true
+      "encomenda": true,
+      "vitrine": true
     },
     {
       "id": "p-13promax-128gb",
@@ -2882,9 +2882,9 @@
   "campanha": {
     "ativo": true,
     "tema": "blackfriday",
-    "fim": "2026-12-12T23:59",
+    "fim": "2026-11-30T23:59",
     "texto": "🔥 Ofertas *esgotando* · preços que não voltam",
-    "intervalo": 10,
+    "intervalo": 19,
     "vendas": true
   },
   "chat": {
