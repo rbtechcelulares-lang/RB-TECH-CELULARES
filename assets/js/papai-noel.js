@@ -197,9 +197,14 @@ export async function iniciar(host, opcoes = {}) {
   let somAtivo = op.som !== false;
   const buffers = {};
   let vozPendente = false; // o "Ho ho ho" passou com o som ainda bloqueado: toca quando liberar
+  // Celular só libera som depois de um toque: o Papai Noel espera esse toque para chegar já com música
+  // (se ninguém tocar em 12 s, a animação segue sem som)
+  let esperando = !!som && somAtivo;
+  setTimeout(() => { esperando = false; }, 12000);
   if (som) {
     som.retomar(); // em alguns navegadores já toca sem precisar de toque
     som.aoMudar((ok) => {
+      if (ok) esperando = false;
       if (ok && vozPendente && buffers.hohoho && somAtivo && tg === null) { vozPendente = false; som.voz(buffers.hohoho, 1); }
       if (op.aoSom) op.aoSom(ok);
     });
@@ -451,7 +456,7 @@ export async function iniciar(host, opcoes = {}) {
     raf = requestAnimationFrame(quadro);
     const dt = Math.min(0.05, (agora - ultimo) / 1000);
     ultimo = agora;
-    relogio += dt;
+    if (!esperando) relogio += dt;
     const t = relogio;
     const g = tg === null ? -1 : relogio - tg;
 
@@ -673,6 +678,7 @@ export async function iniciar(host, opcoes = {}) {
 
   function tirar() {
     if (tg !== null) return Promise.resolve();
+    esperando = false;
     if (som) som.retomar();
     if (relogio < T.pousa + 0.3) relogio = T.pousa + 0.3; // pulou a chegada: o Noel já está em pé com o saco
     tg = relogio;
@@ -693,9 +699,9 @@ export async function iniciar(host, opcoes = {}) {
     tirar, destruir,
     ligarSom(sim) { somAtivo = !!sim; if (som) { som.retomar(); som.ligar(somAtivo); } },
     retomarSom() { if (som) som.retomar(); },
-    pular() { if (relogio < T.botao) relogio = T.botao - 0.3; },
+    pular() { esperando = false; if (relogio < T.botao) relogio = T.botao - 0.3; },
     // para testes: ir para um ponto da animação
-    irPara(s) { relogio = s; ultimo = performance.now(); },
+    irPara(s) { esperando = false; relogio = s; ultimo = performance.now(); },
     irParaPresente(s) { if (tg === null) tirar(); relogio = tg + s; }
   };
   if (op.debug) window.__noel = controle;

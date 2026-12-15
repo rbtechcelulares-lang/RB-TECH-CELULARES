@@ -566,7 +566,7 @@
 
   /* ---------- Papai Noel de Natal: desenho animado sobre a Hercílio Luz e presente sorteado (admin › Promoções) ---------- */
   // Cada cliente tira um presente (um só por aparelho). Na pré-visualização do admin, ?noel=1 testa sem guardar.
-  const NOEL_VERSAO = '20261215e';
+  const NOEL_VERSAO = '20261215f';
   let noelTocando = false;
   const presenteRevelado = () => { const p = RB.presenteNoel(cat); return p && p.revelado ? p : null; };
 
@@ -649,7 +649,7 @@
       s.className = 'noel-espia ' + (Math.random() < 0.6 ? 'baixo' : 'lado');
       s.innerHTML = '<img src="' + foto + '" alt=""><b>Ho ho ho!</b>';
       s.title = 'Ganhe um presente do Papai Noel';
-      s.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); s.remove(); const b = document.getElementById('noel-fab'); if (b) b.click(); });
+      s.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); s.remove(); const p = presenteRevelado(); if (p) cartaoNoel(c, p, null, null, false); else abrirNoel(c, { gesto: true }); });
       s.addEventListener('animationend', (e) => { if (e.target === s) s.remove(); });
       media.appendChild(s);
     };
@@ -658,6 +658,8 @@
 
   function botaoNoel(c, teste) {
     let b = document.getElementById('noel-fab');
+    // sem botão "Ganhe um presente": o botão só aparece depois que o cliente ganhou, para rever o presente
+    if (teste || !presenteRevelado()) { if (b) b.remove(); return; }
     if (!b) {
       b = document.createElement('button');
       b.type = 'button'; b.id = 'noel-fab'; b.className = 'noel-fab';
@@ -698,7 +700,7 @@
       '<div class="noel-cena" aria-hidden="true"></div>' +
       '<div class="noel-balao" aria-hidden="true"><span>Ho ho ho! 🎄</span></div>' +
       '<p class="noel-chegando">🎄 O Papai Noel está chegando…</p>' +
-      (c.som !== false ? '<button type="button" class="noel-ouvir" hidden>🔊 Toque para ouvir a música</button>' : '') +
+      (c.som !== false ? '<button type="button" class="noel-ouvir" hidden>🔊 Toque para ver o Papai Noel</button>' : '') +
       '<div class="noel-topo">' +
         (c.som !== false ? '<button type="button" class="noel-bt noel-som" aria-label="Ligar ou desligar o som" aria-pressed="' + somLigado + '">' + (somLigado ? '🔊' : '🔇') + '</button>' : '') +
         '<button type="button" class="noel-bt noel-pular">Pular ⏭</button>' +
