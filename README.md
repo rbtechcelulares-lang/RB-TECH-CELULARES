@@ -40,18 +40,20 @@ projeto do [Supabase](https://supabase.com) (plano grátis):
 
 A chave pública só permite gravar eventos; os números só saem pela função `painel_resumo`, com a senha.
 
-## Papai Noel 3D (promoção de Natal)
+## Papai Noel de Natal (promoção)
 
-No admin, aba **Promoções**, cartão **🎅 Papai Noel 3D**: liga/desliga, os 5 presentes com a chance de
+No admin, aba **Promoções**, cartão **🎅 Papai Noel de Natal**: liga/desliga, os 5 presentes com a chance de
 cada um, título, texto, regra, data de fim (vazia = até 24/12 às 23h59) e a mensagem do WhatsApp.
 Use **Testar a animação no site** para ver antes de ligar (no teste nada fica salvo no navegador).
 
-Quando ligado, quem entra no site vê o Papai Noel chegar de trenó, pousar e tirar do saco um presente
+Quando ligado, quem entra no site vê um desenho animado do Papai Noel voando de trenó sobre a Ponte
+Hercílio Luz à noite, com neve caindo, trilha de Natal e "Ho ho ho!", e ele tira do saco um presente
 sorteado entre os 5. O presente fica guardado no navegador do cliente com um código `NOEL-XXXX`, aparece
 no simulador de pagamento e vai junto na proposta do WhatsApp e no RBChat. Vale na compra de um iPhone.
 
-- A cena é 3D em tempo real (Three.js, em `assets/vendor/`), carregada só quando a animação abre; fica
-  nítida em qualquer tela, inclusive 4K. Sem WebGL, aparece uma versão simples com emojis.
+- A arte (fundo da ponte, trenó e presente) e o som (trilha e voz do Papai Noel) ficam em `assets/noel/`:
+  foram gerados no ElevenLabs. A animação roda num canvas por cima do fundo e só baixa os arquivos quando
+  abre; em telas grandes usa o fundo em 4K. Se a arte não carregar, aparece uma versão simples com emojis.
 - O sorteio roda no navegador: quem limpa os dados pode sortear de novo. Confira o código `NOEL-` na
   hora da venda.
 

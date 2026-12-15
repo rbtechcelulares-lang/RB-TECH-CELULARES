@@ -954,7 +954,7 @@
     });
   }
 
-  /* ---------- Papai Noel 3D (aba Promoções) ---------- */
+  /* ---------- Papai Noel de Natal (aba Promoções) ---------- */
   // Os campos usam data-noel (e data-pres nos presentes) em vez de data-bind: a lista de presentes é um array
   // e, ao mexer em qualquer campo, a configuração inteira é gravada (sem depender do padrão do código).
   function cartaoPapaiNoel() {
@@ -963,9 +963,9 @@
     while (lista.length < 5) lista.push({ nome: '', chance: '' });
     const v = (k) => esc(pn[k] == null ? '' : pn[k]);
     const exemplos = ['🎧 Fone Bluetooth', '🔋 Carregador portátil', '🔊 Caixinha de som', '🧲 Capinha MagSafe', '💸 R$ 100 de desconto'];
-    return '<div class="a-card noel-admin"><div class="pop-head"><h3>🎅 Papai Noel 3D · presente surpresa</h3>' +
+    return '<div class="a-card noel-admin"><div class="pop-head"><h3>🎅 Papai Noel de Natal · presente surpresa</h3>' +
         '<label class="switch" title="Ligar o Papai Noel"><input type="checkbox" data-noel="ativo"' + (pn.ativo ? ' checked' : '') + '><span></span></label></div>' +
-        '<p class="hint">Ligado, o Papai Noel chega voando de trenó pelo site (animação 3D), pousa na neve e tira do saco um presente surpresa para o cliente. ' +
+        '<p class="hint">Ligado, o site abre com um desenho animado do Papai Noel voando de trenó sobre a Ponte Hercílio Luz, com neve, trilha de Natal e "Ho ho ho!", e ele tira do saco um presente surpresa para o cliente. ' +
           'Cada cliente tira <b>um presente</b>, sorteado entre os 5 abaixo pela chance de cada um. O presente fica salvo no aparelho dele, aparece na simulação do iPhone e vai junto na proposta do WhatsApp com um código <b>NOEL-XXXX</b>.</p>' +
         '<p class="hint" id="noel-status"></p>' +
         '<div class="noel-presentes">' +

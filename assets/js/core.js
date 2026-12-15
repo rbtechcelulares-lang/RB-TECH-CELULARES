@@ -484,7 +484,7 @@
     return Object.assign({ id: tema }, CAMPANHAS[tema], { fim, texto: (mesma && c.texto) || CAMPANHAS[tema].texto, intervalo: c.intervalo, vendas: c.vendas, cidades: c.cidades });
   }
 
-  /* ---------- Papai Noel de Natal: animação 3D e presente sorteado para cada cliente ---------- */
+  /* ---------- Papai Noel de Natal: desenho animado e presente sorteado para cada cliente ---------- */
   const NOEL_KEY = 'rbtech_presente_noel';
   const PAPAI_NOEL_PADRAO = {
     ativo: false,

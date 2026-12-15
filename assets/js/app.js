@@ -564,9 +564,9 @@
     if (c.vendas !== false && !preview) avisosDeVenda(c);
   }
 
-  /* ---------- Papai Noel de Natal: animação 3D e presente sorteado (admin › Promoções) ---------- */
+  /* ---------- Papai Noel de Natal: desenho animado sobre a Hercílio Luz e presente sorteado (admin › Promoções) ---------- */
   // Cada cliente tira um presente (um só por aparelho). Na pré-visualização do admin, ?noel=1 testa sem guardar.
-  const NOEL_VERSAO = '20261215a';
+  const NOEL_VERSAO = '20261215b';
   let noelTocando = false;
   const presenteRevelado = () => { const p = RB.presenteNoel(cat); return p && p.revelado ? p : null; };
 
@@ -625,7 +625,7 @@
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Presente do Papai Noel');
     el.innerHTML =
       '<div class="noel-ceu" aria-hidden="true"></div>' +
-      '<div class="noel-3d" aria-hidden="true"></div>' +
+      '<div class="noel-cena" aria-hidden="true"></div>' +
       '<div class="noel-balao" aria-hidden="true"><span>Ho ho ho! 🎄</span></div>' +
       '<p class="noel-chegando">🎄 O Papai Noel está chegando…</p>' +
       '<div class="noel-topo">' +
@@ -693,24 +693,26 @@
       acao.hidden = true;
       el.classList.add('tirando');
       if (ctl) ctl.tirar();
-      else setTimeout(revelar, 1500); // sem 3D: a caixa treme e abre (CSS)
+      else setTimeout(revelar, 1500); // sem a arte: a caixa treme e abre (CSS)
     });
 
     try {
       const mod = await import(new URL('assets/js/papai-noel.js?v=' + NOEL_VERSAO, document.baseURI).href);
       if (fechado) return;
-      if (!mod.suportado()) throw new Error('Sem WebGL');
-      ctl = mod.iniciar($('.noel-3d', el), {
+      if (!mod.suportado()) throw new Error('Sem canvas');
+      const cena = await mod.iniciar($('.noel-cena', el), {
         cor: presente.cor, som: somLigado, audio,
         balao: $('.noel-balao', el),
         aoPousar: mostrarAcao, aoAbrir: revelar,
         debug: params.has('noeldebug')
       });
+      if (fechado) { cena.destruir(); return; }
+      ctl = cena;
       el.classList.add('pronto');
     } catch (e) {
-      console.warn('Papai Noel 3D indisponível:', e);
+      console.warn('Papai Noel indisponível:', e);
       if (fechado) return;
-      el.classList.add('sem3d');
+      el.classList.add('sem-arte');
       setTimeout(mostrarAcao, 1600);
     }
   }
