@@ -2926,11 +2926,11 @@
     "mensagem": "",
     "presentes": [
       {
-        "nome": "🎧 Fone Bluetooth ",
+        "nome": "🎧 Fone Bluetooth",
         "chance": 20
       },
       {
-        "nome": "🔋 Carregador portátil (power bank) pela metade do preço ",
+        "nome": "🔋 Carregador portátil (power bank)",
         "chance": 20
       },
       {
@@ -2942,7 +2942,7 @@
         "chance": 20
       },
       {
-        "nome": "💸 R$ 50 de desconto",
+        "nome": "💸 R$ 100 de desconto",
         "chance": 20
       }
     ]
