@@ -46,9 +46,9 @@ export const CORES_PRESENTE = [
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 // Pontos no desenho do trenó (frações da imagem, com o trenó virado para a direita)
-const SACO = { x: 0.13, y: 0.36 };   // boca do saco de presentes
-const CABECA = { x: 0.24, y: 0.13 }; // cabeça do Papai Noel (onde nasce o balão)
-const PATINS = { x: 0.2, y: 0.86 };  // de onde sai o rastro de brilho
+const SACO = { x: 0.08, y: 0.18 };   // boca do saco de presentes
+const CABECA = { x: 0.18, y: 0.07 }; // cabeça do Papai Noel (onde nasce o balão)
+const PATINS = { x: 0.17, y: 0.92 };  // de onde sai o rastro de brilho
 
 // Linha do tempo da chegada (segundos)
 const T = { ida: [0.5, 4.6], volta: [4.9, 8.0], hoho: 7.3, botao: 8.6 };
@@ -262,7 +262,7 @@ export async function iniciar(host, opcoes = {}) {
   let presente = null; // { x0, y0 } de onde saiu do saco
 
   const yParado = () => (W / H < 0.8 ? 0.33 : 0.36);
-  const larguraTreno = (k) => Math.min(k * U, W * 0.94);
+  const larguraTreno = (k) => Math.min(k * U * (W / H < 0.8 ? 1.15 : 1), W * 0.96); // no celular em pé, um pouco maior
 
   // Onde está o trenó no tempo t: posição do centro, largura, inclinação e para que lado olha
   function trenoEm(t) {
