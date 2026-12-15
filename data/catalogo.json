@@ -1048,9 +1048,9 @@
       "corHex": "#3f4a5c",
       "condicao": "Seminovo",
       "bateria": null,
-      "preco": 2600,
+      "preco": 2597,
       "precoAntigo": 0,
-      "garantia": "90 dias",
+      "garantia": "6 meses",
       "disponivel": false,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
@@ -1081,7 +1081,11 @@
         }
       },
       "encomenda": true,
-      "vitrine": true
+      "vitrine": true,
+      "categoria": "iphone",
+      "specs": "",
+      "topo": false,
+      "prazo": ""
     },
     {
       "id": "p-13promax-128gb",
