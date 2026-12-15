@@ -2914,5 +2914,37 @@
     "botaoVitrine": "📱 Quero ver celulares disponíveis",
     "frequencia": "sessao",
     "servicos": "Troca de tela, troca de bateria, conector de carga, câmeras, Face ID, placa, software e outros reparos em iPhone e outros celulares."
+  },
+  "papaiNoel": {
+    "ativo": true,
+    "titulo": "O Papai Noel passou na *RB Tech*!",
+    "texto": "Ele trouxe um presente para você. Toque no botão e veja o que sai do saco!",
+    "regra": "Válido na compra de um iPhone na RB Tech até 24/12. Um presente por cliente.",
+    "fim": "",
+    "auto": true,
+    "som": true,
+    "mensagem": "",
+    "presentes": [
+      {
+        "nome": "🎧 Fone Bluetooth ",
+        "chance": 20
+      },
+      {
+        "nome": "🔋 Carregador portátil (power bank) pela metade do preço ",
+        "chance": 20
+      },
+      {
+        "nome": "🔊 Caixinha de som Bluetooth",
+        "chance": 20
+      },
+      {
+        "nome": "🧲 Capinha MagSafe premium",
+        "chance": 20
+      },
+      {
+        "nome": "💸 R$ 50 de desconto",
+        "chance": 20
+      }
+    ]
   }
 }
