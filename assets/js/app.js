@@ -566,7 +566,7 @@
 
   /* ---------- Papai Noel de Natal: desenho animado sobre a Hercílio Luz e presente sorteado (admin › Promoções) ---------- */
   // Cada cliente tira um presente (um só por aparelho). Na pré-visualização do admin, ?noel=1 testa sem guardar.
-  const NOEL_VERSAO = '20261215g';
+  const NOEL_VERSAO = '20261215h';
   let noelTocando = false;
   const presenteRevelado = () => { const p = RB.presenteNoel(cat); return p && p.revelado ? p : null; };
 
@@ -581,8 +581,12 @@
     try { visto = !!sessionStorage.getItem('rbtech_noel_visto'); } catch (e) { /* sem storage */ }
     const p = RB.presenteNoel(cat);
     const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // toca sozinho na primeira visita (até o cliente ver o presente); depois fica só o botão
-    if (c.auto === false || preview || visto || (p && p.revelado) || calmo || location.hash.startsWith('#p/')) return;
+    // abre sozinho conforme o admin: só uma vez (até tirar o presente), uma vez por visita ou toda vez que abrir a página.
+    // Quem já ganhou vê a animação de novo, mas o presente (e o código) continua o mesmo.
+    if (c.auto === false || preview || calmo || location.hash.startsWith('#p/')) return;
+    const freq = c.frequencia || 'uma';
+    if (freq === 'uma' && (visto || (p && p.revelado))) return;
+    if (freq === 'visita' && visto) return;
     noelTocando = true;
     setTimeout(() => { if (!document.getElementById('rb-noel')) abrirNoel(c, {}); }, 1200);
   }
@@ -691,6 +695,7 @@
     // o presente é sorteado uma vez só: fechar antes de ver e abrir de novo não troca o presente
     let presente = o.teste ? null : RB.presenteNoel(cat);
     if (!presente) { presente = RB.sortearPresente(c); if (!o.teste) RB.guardarPresente(presente); }
+    const jaGanhou = !!presente.revelado; // vendo a animação de novo: mesmo presente, sem contar de novo no painel
 
     const el = document.createElement('div');
     el.id = 'rb-noel'; el.className = 'noel';
@@ -765,7 +770,7 @@
       if (!o.teste) {
         presente.revelado = true;
         RB.guardarPresente(presente);
-        RB.registrar(cat, 'popup', { origem: 'papai-noel', detalhe: ('ganhou ' + presente.codigo + ' · ' + presente.nome).slice(0, 190) });
+        if (!jaGanhou) RB.registrar(cat, 'popup', { origem: 'papai-noel', detalhe: ('ganhou ' + presente.codigo + ' · ' + presente.nome).slice(0, 190) });
       }
       el.classList.add('aberto');
       setTimeout(() => { if (!fechado) cartaoNoel(c, presente, el, fechar, o.teste); }, 260);

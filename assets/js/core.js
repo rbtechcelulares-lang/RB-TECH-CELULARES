@@ -492,7 +492,8 @@
     texto: 'Ele trouxe um presente para você. Toque no botão e veja o que sai do saco!',
     regra: 'Válido na compra de um iPhone na RB Tech até 24/12. Um presente por cliente.',
     fim: '', // vazio = até 24/12 às 23:59
-    auto: true, // toca sozinho quando o cliente entra (até ele tirar o presente)
+    auto: true, // abre sozinho quando o cliente entra no site
+    frequencia: 'uma', // 'uma' (até tirar o presente), 'visita' (uma vez por visita) ou 'sempre' (toda vez que abrir a página)
     neve: true, // site inteiro nevando, pisca-pisca no topo e o Papai Noel espiando atrás dos cards
     som: true,
     mensagem: '',

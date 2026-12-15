@@ -981,7 +981,11 @@
         '<div class="ed-grid">' +
           '<label class="field"><span>Termina em</span><input type="datetime-local" data-noel="fim" value="' + v('fim') + '"><small class="hint">Em branco: até ' + esc(RB.fimSugerido('natal').slice(8, 10) + '/' + RB.fimSugerido('natal').slice(5, 7)) + ' às 23:59. Depois some sozinho.</small></label>' +
           '<div class="field"><span>Como aparece</span>' +
-            '<label class="check"><input type="checkbox" data-noel="auto"' + (pn.auto !== false ? ' checked' : '') + '> Tocar sozinho quando o cliente entra no site (até ele tirar o presente)</label>' +
+            '<label class="check"><input type="checkbox" data-noel="auto"' + (pn.auto !== false ? ' checked' : '') + '> Abrir sozinho quando o cliente entra no site</label>' +
+            '<label class="field"><span>Quantas vezes a animação aparece</span><select data-noel="frequencia">' +
+              [['uma', 'Só uma vez (até o cliente tirar o presente)'], ['visita', 'Uma vez por visita (saiu do site e voltou depois, vê de novo)'], ['sempre', 'Toda vez que abrir a página']]
+                .map((o) => '<option value="' + o[0] + '"' + ((pn.frequencia || 'uma') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+            '</select></label>' +
             '<label class="check"><input type="checkbox" data-noel="som"' + (pn.som !== false ? ' checked' : '') + '> Trilha de Natal e "Ho ho ho"</label>' +
             '<label class="check"><input type="checkbox" data-noel="neve"' + (pn.neve !== false ? ' checked' : '') + '> Site inteiro nevando, pisca-pisca no topo e Papai Noel espiando atrás dos cards</label>' +
           '</div>' +
