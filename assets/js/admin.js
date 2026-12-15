@@ -982,7 +982,8 @@
           '<label class="field"><span>Termina em</span><input type="datetime-local" data-noel="fim" value="' + v('fim') + '"><small class="hint">Em branco: até ' + esc(RB.fimSugerido('natal').slice(8, 10) + '/' + RB.fimSugerido('natal').slice(5, 7)) + ' às 23:59. Depois some sozinho.</small></label>' +
           '<div class="field"><span>Como aparece</span>' +
             '<label class="check"><input type="checkbox" data-noel="auto"' + (pn.auto !== false ? ' checked' : '') + '> Tocar sozinho quando o cliente entra no site (até ele tirar o presente)</label>' +
-            '<label class="check"><input type="checkbox" data-noel="som"' + (pn.som !== false ? ' checked' : '') + '> Som de sinos e brilho mágico</label>' +
+            '<label class="check"><input type="checkbox" data-noel="som"' + (pn.som !== false ? ' checked' : '') + '> Trilha de Natal e "Ho ho ho"</label>' +
+            '<label class="check"><input type="checkbox" data-noel="neve"' + (pn.neve !== false ? ' checked' : '') + '> Site inteiro nevando, pisca-pisca no topo e Papai Noel espiando atrás dos cards</label>' +
           '</div>' +
         '</div>' +
         '<label class="field"><span>Mensagem do botão "Garantir meu presente pelo WhatsApp"</span><input data-noel="mensagem" value="' + v('mensagem') + '" placeholder="Olá! Tirei *{presente}* no saco do Papai Noel do site 🎅🎁 (código {codigo}). Quero escolher meu iPhone!">' +

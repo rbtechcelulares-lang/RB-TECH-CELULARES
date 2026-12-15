@@ -493,6 +493,7 @@
     regra: 'Válido na compra de um iPhone na RB Tech até 24/12. Um presente por cliente.',
     fim: '', // vazio = até 24/12 às 23:59
     auto: true, // toca sozinho quando o cliente entra (até ele tirar o presente)
+    neve: true, // site inteiro nevando, pisca-pisca no topo e o Papai Noel espiando atrás dos cards
     som: true,
     mensagem: '',
     presentes: [

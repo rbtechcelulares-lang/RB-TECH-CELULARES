@@ -566,7 +566,7 @@
 
   /* ---------- Papai Noel de Natal: desenho animado sobre a Hercílio Luz e presente sorteado (admin › Promoções) ---------- */
   // Cada cliente tira um presente (um só por aparelho). Na pré-visualização do admin, ?noel=1 testa sem guardar.
-  const NOEL_VERSAO = '20261215b';
+  const NOEL_VERSAO = '20261215c';
   let noelTocando = false;
   const presenteRevelado = () => { const p = RB.presenteNoel(cat); return p && p.revelado ? p : null; };
 
@@ -575,6 +575,7 @@
     const c = RB.noelAtivo(cat, teste);
     if (!c) return;
     botaoNoel(c, teste);
+    enfeitesNatal(c);
     if (teste) { noelTocando = true; setTimeout(() => abrirNoel(c, { teste: true }), 500); return; }
     let visto = false;
     try { visto = !!sessionStorage.getItem('rbtech_noel_visto'); } catch (e) { /* sem storage */ }
@@ -584,6 +585,75 @@
     if (c.auto === false || preview || visto || (p && p.revelado) || calmo || location.hash.startsWith('#p/')) return;
     noelTocando = true;
     setTimeout(() => { if (!document.getElementById('rb-noel')) abrirNoel(c, {}); }, 1200);
+  }
+
+  // Enfeites pelo site todo: neve, pisca-pisca no topo e o Papai Noel espiando atrás dos cards
+  function enfeitesNatal(c) {
+    if (c.neve === false || document.getElementById('rb-neve')) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.body.classList.add('natal');
+    const cv = document.createElement('canvas');
+    cv.id = 'rb-neve'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    const g = cv.getContext('2d');
+    let W = 0, H = 0;
+    const flocos = [];
+    const novo = (espalhar) => {
+      const r = 1 + Math.random() * 2.3;
+      return { x: Math.random() * W, y: espalhar ? Math.random() * H : -8, r, vy: 16 + r * 13 + Math.random() * 10, ox: 6 + Math.random() * 16, f: 0.4 + Math.random() * 0.8, fase: Math.random() * 6.3, a: 0.55 + Math.random() * 0.4 };
+    };
+    const medir = () => {
+      W = window.innerWidth; H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(130, Math.max(45, (W * H) / 9000)));
+      while (flocos.length < n) flocos.push(novo(true));
+      flocos.length = n;
+    };
+    medir();
+    window.addEventListener('resize', medir);
+    let ultimo = performance.now(), t = 0;
+    const quadro = (agora) => {
+      requestAnimationFrame(quadro);
+      const dt = Math.min(0.05, (agora - ultimo) / 1000);
+      ultimo = agora;
+      if (document.getElementById('rb-noel')) { g.clearRect(0, 0, W, H); return; } // a animação já tem a neve dela
+      t += dt;
+      g.clearRect(0, 0, W, H);
+      g.shadowColor = 'rgba(70,95,140,.45)'; g.shadowBlur = 2; // aparece também nas partes claras do site
+      for (const f of flocos) {
+        f.y += f.vy * dt;
+        if (f.y > H + 8) Object.assign(f, novo(false));
+        g.globalAlpha = f.a;
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(f.x + Math.sin(t * f.f + f.fase) * f.ox, f.y, f.r, 0, 6.283); g.fill();
+      }
+    };
+    requestAnimationFrame(quadro);
+
+    // Papai Noel espiando: sobe por trás da parte branca do card, acena e se esconde (ou espia pela lateral)
+    const foto = 'assets/noel/noel-espiando.webp?v=' + NOEL_VERSAO;
+    new Image().src = foto;
+    const espiar = () => {
+      setTimeout(espiar, 8000 + Math.random() * 9000);
+      if (noelTocando || document.hidden || document.querySelector('.noel-espia') || document.body.classList.contains('no-scroll')) return;
+      const vis = $$('.card').filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 110 && r.top > 70 && r.bottom < window.innerHeight - 20 && r.left >= 0 && r.right <= window.innerWidth;
+      });
+      if (!vis.length) return;
+      const media = $('.card-media', vis[Math.floor(Math.random() * vis.length)]);
+      if (!media) return;
+      const s = document.createElement('span');
+      s.className = 'noel-espia ' + (Math.random() < 0.6 ? 'baixo' : 'lado');
+      s.innerHTML = '<img src="' + foto + '" alt=""><b>Ho ho ho!</b>';
+      s.title = 'Ganhe um presente do Papai Noel';
+      s.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); s.remove(); const b = document.getElementById('noel-fab'); if (b) b.click(); });
+      s.addEventListener('animationend', (e) => { if (e.target === s) s.remove(); });
+      media.appendChild(s);
+    };
+    setTimeout(espiar, 4500);
   }
 
   function botaoNoel(c, teste) {
@@ -628,6 +698,7 @@
       '<div class="noel-cena" aria-hidden="true"></div>' +
       '<div class="noel-balao" aria-hidden="true"><span>Ho ho ho! 🎄</span></div>' +
       '<p class="noel-chegando">🎄 O Papai Noel está chegando…</p>' +
+      (c.som !== false ? '<button type="button" class="noel-ouvir" hidden>🔊 Toque para ouvir a música</button>' : '') +
       '<div class="noel-topo">' +
         (c.som !== false ? '<button type="button" class="noel-bt noel-som" aria-label="Ligar ou desligar o som" aria-pressed="' + somLigado + '">' + (somLigado ? '🔊' : '🔇') + '</button>' : '') +
         '<button type="button" class="noel-bt noel-pular">Pular ⏭</button>' +
@@ -656,6 +727,7 @@
       document.body.classList.remove('no-scroll');
       document.removeEventListener('keydown', tecla);
       noelTocando = false;
+      gestos.forEach((g) => document.removeEventListener(g, liberarSom, { capture: true }));
       botaoNoel(c, o.teste);
     }
     document.addEventListener('keydown', tecla);
@@ -675,9 +747,14 @@
       botaoSom.setAttribute('aria-pressed', String(somLigado));
       try { localStorage.setItem('rbtech_noel_som', somLigado ? '1' : '0'); } catch (e) { /* ignora */ }
       if (ctl) ctl.ligarSom(somLigado);
+      if (ouvir && !somLigado) ouvir.hidden = true;
     });
-    // o primeiro toque na tela libera o som que o navegador segurou
-    el.addEventListener('pointerdown', () => { if (ctl) ctl.retomarSom(); }, { passive: true });
+    // o navegador só libera o som depois de um toque: qualquer toque, clique ou tecla já liga a música
+    const liberarSom = () => { if (ctl) ctl.retomarSom(); };
+    const gestos = ['pointerdown', 'touchend', 'click', 'keydown'];
+    gestos.forEach((g) => document.addEventListener(g, liberarSom, { capture: true, passive: true }));
+    const ouvir = $('.noel-ouvir', el);
+    if (ouvir) ouvir.addEventListener('click', (e) => { e.stopPropagation(); liberarSom(); ouvir.hidden = true; });
 
     const revelar = () => {
       if (fechado) return;
@@ -704,6 +781,7 @@
         cor: presente.cor, som: somLigado, audio,
         balao: $('.noel-balao', el),
         aoPousar: mostrarAcao, aoAbrir: revelar,
+        aoSom: (tocando) => { if (ouvir) ouvir.hidden = tocando || !somLigado; },
         debug: params.has('noeldebug')
       });
       if (fechado) { cena.destruir(); return; }

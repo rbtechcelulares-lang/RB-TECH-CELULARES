@@ -7,7 +7,7 @@
  *
  * iniciar(host, opcoes) é assíncrona (espera as imagens) e devolve
  *   { tirar(), destruir(), ligarSom(bool), retomarSom(), pular() }.
- * opcoes: cor (0-4, cor do confete), som (bool), audio (AudioContext já liberado por um toque),
+ * opcoes: cor (0-4, cor do confete), som (bool), audio (AudioContext já liberado por um toque), aoSom(tocando),
  *         balao (elemento HTML que segue a cabeça do Noel), aoPousar(), aoAbrir()
  */
 
@@ -49,6 +49,9 @@ const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const SACO = { x: 0.08, y: 0.18 };   // boca do saco de presentes
 const CABECA = { x: 0.18, y: 0.07 }; // cabeça do Papai Noel (onde nasce o balão)
 const PATINS = { x: 0.17, y: 0.92 };  // de onde sai o rastro de brilho
+
+// Logo da RB Tech na água, embaixo da ponte (frações do desenho de fundo: centro e largura)
+const LOGO = { largo: { x: 0.5, y: 0.705, w: 0.13 }, alto: { x: 0.5, y: 0.69, w: 0.3 } };
 
 // Linha do tempo da chegada (segundos)
 const T = { ida: [0.5, 4.6], volta: [4.9, 8.0], hoho: 7.3, botao: 8.6 };
@@ -102,6 +105,7 @@ function criarSom(ctxDado, ligado) {
   return {
     ctx,
     rodando: () => ctx.state === 'running',
+    aoMudar(fn) { ctx.onstatechange = () => fn(ctx.state === 'running'); fn(ctx.state === 'running'); },
     retomar() { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); },
     ligar(v) { mestre.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.05); },
     decodificar(ab) {
@@ -185,10 +189,19 @@ export async function iniciar(host, opcoes = {}) {
     return window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 2300 ? 'fundo-largo-4k.webp' : 'fundo-largo.webp';
   };
 
+  let tg = null; // hora do toque em "Tirar meu presente"
   // som: começa a baixar junto com as imagens, mas a cena não espera por ele
   const som = criarSom(op.audio, op.som !== false);
   let somAtivo = op.som !== false;
   const buffers = {};
+  let vozPendente = false; // o "Ho ho ho" passou com o som ainda bloqueado: toca quando liberar
+  if (som) {
+    som.retomar(); // em alguns navegadores já toca sem precisar de toque
+    som.aoMudar((ok) => {
+      if (ok && vozPendente && buffers.hohoho && somAtivo && tg === null) { vozPendente = false; som.voz(buffers.hohoho, 1); }
+      if (op.aoSom) op.aoSom(ok);
+    });
+  }
   if (som) {
     ['trilha', 'hohoho'].forEach((n) => {
       fetch(arquivo(n + '.mp3')).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
@@ -200,13 +213,25 @@ export async function iniciar(host, opcoes = {}) {
 
   let destruido = false;
   let nomeFundo = fundoCerto();
+  const logoImg = imagem(new URL('../../img/marca/logo-marca.webp', import.meta.url).href).catch(() => null);
   const [imgFundo, treno, presenteImg] = await comPrazo(Promise.all([
     imagem(arquivo(nomeFundo)), imagem(arquivo('treno.webp')), imagem(arquivo('presente.webp'))
   ]), 15000).catch((e) => { if (som && !op.audio) som.fechar(); throw e; });
 
   const fundo = document.createElement('div');
   fundo.className = 'noel-fundo';
-  fundo.style.backgroundImage = 'url("' + imgFundo.src + '")';
+  const palco = document.createElement('div');
+  palco.className = 'noel-palco';
+  fundo.appendChild(palco);
+  let imgAtual = imgFundo;
+  palco.style.backgroundImage = 'url("' + imgFundo.src + '")';
+  const logo = await logoImg;
+  if (logo) {
+    palco.insertAdjacentHTML('beforeend',
+      '<div class="noel-holofotes"><i></i><i></i><i></i><i></i></div><b class="noel-logo-luz"></b>' +
+      '<img class="noel-logo noel-logo-reflexo" alt=""><img class="noel-logo" alt="">');
+    palco.querySelectorAll('img').forEach((im) => { im.src = logo.src; });
+  }
   const canvas = document.createElement('canvas');
   host.appendChild(fundo);
   host.appendChild(canvas);
@@ -227,8 +252,34 @@ export async function iniciar(host, opcoes = {}) {
     const novo = fundoCerto();
     if (novo !== nomeFundo) { // girou o celular: troca o desenho de fundo
       nomeFundo = novo;
-      imagem(arquivo(novo)).then((img) => { if (!destruido) fundo.style.backgroundImage = 'url("' + img.src + '")'; }).catch(() => {});
+      imagem(arquivo(novo)).then((img) => { if (!destruido) { imgAtual = img; palco.style.backgroundImage = 'url("' + img.src + '")'; montarPalco(); } }).catch(() => {});
     }
+    montarPalco();
+  }
+  // Encaixa o desenho na tela (como background "cover") e põe a logo embaixo da ponte, com holofotes.
+  // Tudo em "em", com 1em = 1% da largura do desenho, para acompanhar o zoom e qualquer tamanho de tela.
+  function montarPalco() {
+    const bw = fundo.clientWidth || W, bh = fundo.clientHeight || H;
+    const iw = imgAtual.naturalWidth, ih = imgAtual.naturalHeight;
+    const k = Math.max(bw / iw, bh / ih), pw = iw * k, ph = ih * k;
+    Object.assign(palco.style, { width: pw + 'px', height: ph + 'px', left: (bw - pw) * 0.5 + 'px', top: (bh - ph) * 0.62 + 'px', fontSize: pw / 100 + 'px' });
+    if (!logo) return;
+    const L = LOGO[nomeFundo.startsWith('fundo-alto') ? 'alto' : 'largo'];
+    const ar = ih / iw, lw = L.w * 100, lh = lw * (logo.naturalHeight / logo.naturalWidth);
+    const cx = L.x * 100, cy = L.y * 100 * ar;
+    const pos = (el, x, y, w, h) => Object.assign(el.style, { left: x + 'em', top: y + 'em', width: w + 'em', height: h == null ? 'auto' : h + 'em' });
+    const [refl, lg] = palco.querySelectorAll('img');
+    pos(lg, cx - lw / 2, cy - lh / 2, lw);
+    pos(refl, cx - lw / 2, cy + lh / 2 + lw * 0.02, lw);
+    pos(palco.querySelector('.noel-logo-luz'), cx - lw * 1.1, cy - lh * 0.95, lw * 2.2, lh * 1.9);
+    palco.querySelectorAll('.noel-holofotes i').forEach((el, i) => {
+      const sx = cx + lw * [-1.25, -0.5, 0.5, 1.25][i], sy = cy + lh * 1.05 + lw * 0.1;
+      const ax = cx + lw * [0.25, 0.1, -0.1, -0.25][i], ay = cy - lh * 0.15;
+      const len = Math.hypot(ax - sx, ay - sy) * 1.35, larg = lw * 0.6;
+      pos(el, sx, sy - larg / 2, len, larg);
+      el.style.setProperty('--a', Math.atan2(ay - sy, ax - sx) + 'rad');
+      el.style.animationDelay = (-i * 1.7) + 's';
+    });
   }
   function floco(espalhar) {
     const camada = Math.random() < 0.55 ? 0 : Math.random() < 0.7 ? 1 : 2;
@@ -256,7 +307,7 @@ export async function iniciar(host, opcoes = {}) {
   const coresConfete = ['#f5c542', '#ffe9a8', '#e3263a', '#ffffff', '#2fbf71', hex(corP.caixa), hex(corP.fita)];
 
   let relogio = 0, ultimo = performance.now(), raf = 0;
-  let tg = null; // hora do toque em "Tirar meu presente"
+  tg = null; // hora do toque em "Tirar meu presente"
   let avisouPouso = false, abriu = false, falou = false, falouSaindo = false, chacoalhou = false;
   let aoAbrirResolve = null;
   let presente = null; // { x0, y0 } de onde saiu do saco
@@ -424,7 +475,8 @@ export async function iniciar(host, opcoes = {}) {
 
     if (!falou && t >= T.hoho && tg === null) {
       falou = true;
-      if (buffers.hohoho && som && somAtivo) som.voz(buffers.hohoho, 1);
+      if (buffers.hohoho && som && somAtivo && som.rodando()) som.voz(buffers.hohoho, 1);
+      else vozPendente = true;
     }
     atualizarBalao(t, p);
     if (!avisouPouso && t > T.botao) { avisouPouso = true; if (op.aoPousar) op.aoPousar(); }
