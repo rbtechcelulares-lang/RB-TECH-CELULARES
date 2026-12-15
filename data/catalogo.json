@@ -2922,6 +2922,8 @@
     "regra": "Válido na compra de um iPhone na RB Tech até 24/12. Um presente por cliente.",
     "fim": "",
     "auto": true,
+    "frequencia": "sempre",
+    "neve": true,
     "som": true,
     "mensagem": "",
     "presentes": [
