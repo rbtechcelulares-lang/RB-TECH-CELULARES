@@ -1368,9 +1368,9 @@
       "corHex": "#4b3f5c",
       "condicao": "Seminovo",
       "bateria": null,
-      "preco": 3499,
-      "precoAntigo": 0,
-      "garantia": "90 dias",
+      "preco": 3347,
+      "precoAntigo": 3600,
+      "garantia": "6 meses",
       "disponivel": true,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
@@ -1400,7 +1400,12 @@
           "nota": ""
         }
       },
-      "vitrine": true
+      "vitrine": true,
+      "categoria": "iphone",
+      "specs": "",
+      "topo": false,
+      "encomenda": false,
+      "prazo": ""
     },
     {
       "id": "p-14promax-256gb",
@@ -1542,9 +1547,9 @@
       "corHex": "#2a2a2c",
       "condicao": "Seminovo",
       "bateria": null,
-      "preco": 3599,
+      "preco": 3597,
       "precoAntigo": 0,
-      "garantia": "90 dias",
+      "garantia": "6 meses",
       "destaque": true,
       "disponivel": true,
       "fotos": [],
@@ -1590,7 +1595,7 @@
       "corHex": "#bdb7ab",
       "condicao": "Seminovo",
       "bateria": null,
-      "preco": 3950,
+      "preco": 3957,
       "precoAntigo": 0,
       "garantia": "6 meses",
       "destaque": true,
