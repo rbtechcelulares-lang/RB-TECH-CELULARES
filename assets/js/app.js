@@ -566,7 +566,7 @@
 
   /* ---------- Papai Noel de Natal: desenho animado sobre a Hercílio Luz e presente sorteado (admin › Promoções) ---------- */
   // Cada cliente tira um presente (um só por aparelho). Na pré-visualização do admin, ?noel=1 testa sem guardar.
-  const NOEL_VERSAO = '20261215f';
+  const NOEL_VERSAO = '20261215g';
   let noelTocando = false;
   const presenteRevelado = () => { const p = RB.presenteNoel(cat); return p && p.revelado ? p : null; };
 
@@ -700,7 +700,7 @@
       '<div class="noel-cena" aria-hidden="true"></div>' +
       '<div class="noel-balao" aria-hidden="true"><span>Ho ho ho! 🎄</span></div>' +
       '<p class="noel-chegando">🎄 O Papai Noel está chegando…</p>' +
-      (c.som !== false ? '<button type="button" class="noel-ouvir" hidden>🔊 Toque para ver o Papai Noel</button>' : '') +
+      '<button type="button" class="noel-ouvir">🎁 Quero meu presente do Papai Noel da RB Tech</button>' +
       '<div class="noel-topo">' +
         (c.som !== false ? '<button type="button" class="noel-bt noel-som" aria-label="Ligar ou desligar o som" aria-pressed="' + somLigado + '">' + (somLigado ? '🔊' : '🔇') + '</button>' : '') +
         '<button type="button" class="noel-bt noel-pular">Pular ⏭</button>' +
@@ -738,6 +738,7 @@
     const mostrarAcao = () => {
       if (fechado || el.classList.contains('tirando')) return;
       acao.hidden = false;
+      const bq = $('.noel-ouvir', el); if (bq) bq.hidden = true;
       $('.noel-pular', el).hidden = true;
       try { $('.noel-tirar', el).focus({ preventScroll: true }); } catch (e) { /* ignora */ }
     };
@@ -749,14 +750,15 @@
       botaoSom.setAttribute('aria-pressed', String(somLigado));
       try { localStorage.setItem('rbtech_noel_som', somLigado ? '1' : '0'); } catch (e) { /* ignora */ }
       if (ctl) ctl.ligarSom(somLigado);
-      if (ouvir && !somLigado) ouvir.hidden = true;
     });
     // o navegador só libera o som depois de um toque: qualquer toque, clique ou tecla já liga a música
     const liberarSom = () => { if (ctl) ctl.retomarSom(); };
     const gestos = ['pointerdown', 'touchend', 'click', 'keydown'];
     gestos.forEach((g) => document.addEventListener(g, liberarSom, { capture: true, passive: true }));
     const ouvir = $('.noel-ouvir', el);
-    if (ouvir) ouvir.addEventListener('click', (e) => { e.stopPropagation(); liberarSom(); ouvir.hidden = true; });
+    // o pop-up abre com o botão; a animação e a música começam no toque (no celular, o som só sai depois de um toque)
+    let querComecar = false;
+    ouvir.addEventListener('click', (e) => { e.stopPropagation(); querComecar = true; ouvir.hidden = true; if (ctl) ctl.comecar(); else if (el.classList.contains('sem-arte')) setTimeout(mostrarAcao, 600); });
 
     const revelar = () => {
       if (fechado) return;
@@ -783,17 +785,17 @@
         cor: presente.cor, som: somLigado, audio,
         balao: $('.noel-balao', el),
         aoPousar: mostrarAcao, aoAbrir: revelar,
-        aoSom: (tocando) => { if (ouvir) ouvir.hidden = tocando || !somLigado; },
         debug: params.has('noeldebug')
       });
       if (fechado) { cena.destruir(); return; }
       ctl = cena;
+      if (querComecar) ctl.comecar();
       el.classList.add('pronto');
     } catch (e) {
       console.warn('Papai Noel indisponível:', e);
       if (fechado) return;
       el.classList.add('sem-arte');
-      setTimeout(mostrarAcao, 1600);
+      if (querComecar) setTimeout(mostrarAcao, 600);
     }
   }
 

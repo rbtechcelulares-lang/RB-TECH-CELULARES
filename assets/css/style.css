@@ -1141,7 +1141,7 @@ body.rbc-aberto .fab-whats, body.rbc-aberto .bf-venda { display: none !important
 @keyframes noelLogo { 0%, 100% { opacity: .92; } 50% { opacity: 1; } }
 @keyframes noelLogoLuz { 0%, 100% { opacity: .75; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
 @keyframes noelReflexo { 0%, 100% { transform: scaleY(-1) skewX(-1deg); } 50% { transform: scaleY(-1.04) skewX(1deg); } }
-.noel-ouvir { position: absolute; left: 50%; top: 42%; z-index: 3; transform: translate(-50%, -50%); padding: 16px 26px; border-radius: 999px; border: 2px solid #f5c542; background: linear-gradient(180deg, rgba(227,38,58,.92), rgba(140,12,28,.92)); color: #fff; font: 900 clamp(17px, 4.6vw, 21px) 'Inter Tight', var(--sans); box-shadow: 0 0 40px rgba(245,197,66,.45); white-space: nowrap; cursor: pointer; animation: noelPulsoCentro 1.6s ease-in-out infinite; }
+.noel-ouvir { position: absolute; left: 50%; top: 42%; z-index: 3; transform: translate(-50%, -50%); padding: 16px 26px; border-radius: 999px; border: 2px solid #f5c542; background: linear-gradient(180deg, rgba(227,38,58,.92), rgba(140,12,28,.92)); color: #fff; font: 900 clamp(18px, 5vw, 23px)/1.2 'Inter Tight', var(--sans); box-shadow: 0 0 40px rgba(245,197,66,.45); width: max-content; max-width: min(88vw, 440px); text-align: center; text-wrap: balance; cursor: pointer; animation: noelPulsoCentro 1.6s ease-in-out infinite; }
 @keyframes noelPulsoCentro { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.06); } }
 .noel-ouvir[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .noel-logo, .noel-logo-luz, .noel-logo-reflexo, .noel-holofotes i, .noel-ouvir { animation: none; } }

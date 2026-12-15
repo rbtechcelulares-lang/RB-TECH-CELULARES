@@ -199,12 +199,10 @@ export async function iniciar(host, opcoes = {}) {
   let vozPendente = false; // o "Ho ho ho" passou com o som ainda bloqueado: toca quando liberar
   // Celular só libera som depois de um toque: o Papai Noel espera esse toque para chegar já com música
   // (se ninguém tocar em 12 s, a animação segue sem som)
-  let esperando = !!som && somAtivo;
-  setTimeout(() => { esperando = false; }, 12000);
+  let esperando = op.esperar !== false; // o Papai Noel só chega quando o cliente toca em "Quero meu presente
   if (som) {
     som.retomar(); // em alguns navegadores já toca sem precisar de toque
     som.aoMudar((ok) => {
-      if (ok) esperando = false;
       if (ok && vozPendente && buffers.hohoho && somAtivo && tg === null) { vozPendente = false; som.voz(buffers.hohoho, 1); }
       if (op.aoSom) op.aoSom(ok);
     });
@@ -699,6 +697,7 @@ export async function iniciar(host, opcoes = {}) {
     tirar, destruir,
     ligarSom(sim) { somAtivo = !!sim; if (som) { som.retomar(); som.ligar(somAtivo); } },
     retomarSom() { if (som) som.retomar(); },
+    comecar() { esperando = false; if (som) som.retomar(); },
     pular() { esperando = false; if (relogio < T.botao) relogio = T.botao - 0.3; },
     // para testes: ir para um ponto da animação
     irPara(s) { esperando = false; relogio = s; ultimo = performance.now(); },
