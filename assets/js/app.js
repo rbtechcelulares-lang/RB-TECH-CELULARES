@@ -566,7 +566,7 @@
 
   /* ---------- Papai Noel de Natal: desenho animado sobre a Hercílio Luz e presente sorteado (admin › Promoções) ---------- */
   // Cada cliente tira um presente (um só por aparelho). Na pré-visualização do admin, ?noel=1 testa sem guardar.
-  const NOEL_VERSAO = '20261215c';
+  const NOEL_VERSAO = '20261215d';
   let noelTocando = false;
   const presenteRevelado = () => { const p = RB.presenteNoel(cat); return p && p.revelado ? p : null; };
 
@@ -984,6 +984,23 @@
   const ativos = () => cat.produtos.filter(RB.noCatalogo); // o que aparece no catálogo
   const todos = () => cat.produtos.filter(RB.ativo); // tudo que aparece em algum lugar do site
 
+  // Ordem dos iPhones pelo modelo: 11 → 18 e, em cada número, e/mini → normal → Plus/Air → Pro → Pro Max;
+  // no mesmo modelo, menor armazenamento e depois menor preço. Os outros aparelhos vêm depois, na ordem de antes.
+  function chaveModelo(p) {
+    if (!RB.ehIphone(p)) return null;
+    const m = String(p.modelo || '').toLowerCase();
+    const n = parseInt((m.match(/(\d{1,2})/) || [])[1], 10);
+    if (!n) return null;
+    const v = /pro\s*max/.test(m) ? 6 : /\bpro\b/.test(m) ? 5 : /\bair\b/.test(m) ? 4 : /plus/.test(m) ? 3 : /mini/.test(m) ? 1 : new RegExp(n + 'e\\b').test(m) ? 0 : 2;
+    const a = String(p.armazenamento || ''), gb = (parseInt(a, 10) || 0) * (/tb/i.test(a) ? 1024 : 1);
+    return [n, v, gb];
+  }
+  function porModelo(a, b) {
+    const ka = chaveModelo(a), kb = chaveModelo(b);
+    if (!ka || !kb) return (ka ? -1 : 0) - (kb ? -1 : 0);
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || a.preco - b.preco;
+  }
+
   // Linha usada nos filtros: número do iPhone ("13") ou o nome do modelo nas outras categorias
   function linha(p) {
     if (!RB.ehIphone(p)) return p.modelo;
@@ -1032,7 +1049,7 @@
 
   // Página inicial: só as promoções + atalhos para o catálogo
   function renderInicio() {
-    const lista = todos().filter(RB.naVitrine);
+    const lista = todos().filter(RB.naVitrine).sort(porModelo);
     $('#vitrine').hidden = !lista.length && !grupos().some((g) => g.itens.length);
     $('#grid').innerHTML = lista.map(cardHTML).join('');
     // sem nada marcado como "Vitrine", some o bloco de promoções e ficam só as categorias
@@ -1087,7 +1104,7 @@
       desenharAbas();
     }));
     $('#ordem').querySelector('[value="bateria"]').hidden = !iph;
-    if (!iph && $('#ordem').value === 'bateria') $('#ordem').value = 'destaque';
+    if (!iph && $('#ordem').value === 'bateria') $('#ordem').value = 'modelo';
     montarChips();
     renderGrid();
   }
@@ -1121,6 +1138,7 @@
       return [p.modelo, p.armazenamento, p.cor, p.condicao, p.specs].join(' ').toLowerCase().includes(q);
     });
     const sorters = {
+      modelo: porModelo,
       destaque: (a, b) => (RB.emPromocao(b) ? 1 : 0) - (RB.emPromocao(a) ? 1 : 0),
       menor: (a, b) => a.preco - b.preco,
       maior: (a, b) => b.preco - a.preco,
