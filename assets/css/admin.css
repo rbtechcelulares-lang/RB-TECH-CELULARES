@@ -405,3 +405,15 @@ body.ci-aberto { overflow: hidden; }
   .ci-lista { max-height: 260px; }
 }
 
+
+/* Papai Noel 3D (aba Promoções) */
+.noel-admin { border-color: #e3a1a8; background: linear-gradient(180deg, #fff6f6, var(--paper) 140px); }
+.noel-presentes { display: grid; gap: 8px; margin: 12px 0 4px; }
+.noel-pres { display: grid; grid-template-columns: 26px 1fr 118px; gap: 8px; align-items: center; }
+.noel-pres-h small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.noel-n { width: 26px; height: 26px; border-radius: 50%; background: #c4162a; color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.noel-pres input { width: 100%; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; outline: none; font: inherit; }
+.noel-pres input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.noel-chance { display: grid; grid-template-columns: 1fr 44px; gap: 6px; align-items: center; }
+.noel-chance b { font-size: 13px; color: #1c7a44; text-align: right; }
+.noel-admin .field .check { margin: 4px 0; align-items: flex-start; }

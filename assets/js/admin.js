@@ -780,7 +780,7 @@
       esc(RB.nomeProduto(p) + ' · ' + p.cor + ' · ' + money(p.preco)) + (p.disponivel === false ? ' (oculto)' : '') + '</option>').join('');
     const opt = (pares, v) => pares.map(([k, t]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + t + '</option>').join('');
     el.innerHTML =
-      '<div class="a-head"><div><h2>Promoções</h2><p class="muted">O destaque do início da página e o pop-up que abre quando o cliente entra no site.</p></div></div>' +
+      '<div class="a-head"><div><h2>Promoções</h2><p class="muted">O destaque do início da página, o Papai Noel de Natal e o pop-up que abre quando o cliente entra no site.</p></div></div>' +
 
       '<div class="a-card"><div class="pop-head"><h3>🎨 Campanha do site</h3>' +
         '<label class="switch" title="Ligar a campanha"><input type="checkbox" data-bind="campanha.ativo"' + (cp.ativo ? ' checked' : '') + '><span></span></label></div>' +
@@ -801,6 +801,8 @@
         '</div>' +
         '<p class="hint">Ao trocar de campanha, o texto da faixa e a data final vão para o padrão da nova (dá para mudar depois). Coloque *entre asteriscos* o trecho que fica destacado.</p>' +
       '</div>' +
+
+      cartaoPapaiNoel() +
 
       '<div class="a-card"><h3>⭐ Promoção do topo da página inicial</h3>' +
         '<p class="hint">Aparecem aqui os aparelhos marcados com <b>⭐ Topo</b> na aba iPhones. Com mais de um, vira um carrossel que passa sozinho.</p>' +
@@ -926,6 +928,7 @@
     };
     bind(el, ajustar);
     ajustar();
+    ligarPapaiNoel(el);
     $$('[data-tema]', el).forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.tema;
       if (id === cat.campanha.tema) return;
@@ -949,6 +952,82 @@
       if (!cat.popup.titulo) return toast('Escreva um título para o pop-up.', true);
       RB.abrirPopup(cat, (p, fechar) => { fechar(); toast('No site, o botão vai: ' + $('#pop-acao').selectedOptions[0].textContent.toLowerCase() + '.'); });
     });
+  }
+
+  /* ---------- Papai Noel 3D (aba Promoções) ---------- */
+  // Os campos usam data-noel (e data-pres nos presentes) em vez de data-bind: a lista de presentes é um array
+  // e, ao mexer em qualquer campo, a configuração inteira é gravada (sem depender do padrão do código).
+  function cartaoPapaiNoel() {
+    const pn = RB.configNoel(cat);
+    const lista = (pn.presentes || []).slice(0, 5);
+    while (lista.length < 5) lista.push({ nome: '', chance: '' });
+    const v = (k) => esc(pn[k] == null ? '' : pn[k]);
+    const exemplos = ['🎧 Fone Bluetooth', '🔋 Carregador portátil', '🔊 Caixinha de som', '🧲 Capinha MagSafe', '💸 R$ 100 de desconto'];
+    return '<div class="a-card noel-admin"><div class="pop-head"><h3>🎅 Papai Noel 3D · presente surpresa</h3>' +
+        '<label class="switch" title="Ligar o Papai Noel"><input type="checkbox" data-noel="ativo"' + (pn.ativo ? ' checked' : '') + '><span></span></label></div>' +
+        '<p class="hint">Ligado, o Papai Noel chega voando de trenó pelo site (animação 3D), pousa na neve e tira do saco um presente surpresa para o cliente. ' +
+          'Cada cliente tira <b>um presente</b>, sorteado entre os 5 abaixo pela chance de cada um. O presente fica salvo no aparelho dele, aparece na simulação do iPhone e vai junto na proposta do WhatsApp com um código <b>NOEL-XXXX</b>.</p>' +
+        '<p class="hint" id="noel-status"></p>' +
+        '<div class="noel-presentes">' +
+          '<div class="noel-pres noel-pres-h"><span></span><small>Presente (pode começar com um emoji)</small><small>Chance</small></div>' +
+          lista.map((p, i) => '<div class="noel-pres"><span class="noel-n">' + (i + 1) + '</span>' +
+            '<input data-pres="' + i + '" data-campo="nome" value="' + esc(p.nome || '') + '" placeholder="Ex.: ' + esc(exemplos[i]) + '" maxlength="60">' +
+            '<label class="noel-chance"><input data-pres="' + i + '" data-campo="chance" type="number" min="0" step="1" inputmode="numeric" value="' + esc(p.chance == null ? '' : p.chance) + '" placeholder="1"><b data-pct="' + i + '"></b></label></div>').join('') +
+        '</div>' +
+        '<p class="hint">Chance: quanto maior o número, mais vezes o presente sai (ex.: 40, 30, 15, 10, 5). A porcentagem ao lado é a chance real de cada um. Deixe o nome em branco para tirar um presente do sorteio.</p>' +
+        '<label class="field"><span>Título (aparece quando o trenó pousa)</span><input data-noel="titulo" value="' + v('titulo') + '" placeholder="' + esc(RB.PAPAI_NOEL_PADRAO.titulo) + '"></label>' +
+        '<label class="field"><span>Texto</span><input data-noel="texto" value="' + v('texto') + '" placeholder="' + esc(RB.PAPAI_NOEL_PADRAO.texto) + '"></label>' +
+        '<label class="field"><span>Regra (aparece embaixo do presente que o cliente ganhou)</span><textarea data-noel="regra" rows="2" placeholder="' + esc(RB.PAPAI_NOEL_PADRAO.regra) + '">' + v('regra') + '</textarea></label>' +
+        '<div class="ed-grid">' +
+          '<label class="field"><span>Termina em</span><input type="datetime-local" data-noel="fim" value="' + v('fim') + '"><small class="hint">Em branco: até ' + esc(RB.fimSugerido('natal').slice(8, 10) + '/' + RB.fimSugerido('natal').slice(5, 7)) + ' às 23:59. Depois some sozinho.</small></label>' +
+          '<div class="field"><span>Como aparece</span>' +
+            '<label class="check"><input type="checkbox" data-noel="auto"' + (pn.auto !== false ? ' checked' : '') + '> Tocar sozinho quando o cliente entra no site (até ele tirar o presente)</label>' +
+            '<label class="check"><input type="checkbox" data-noel="som"' + (pn.som !== false ? ' checked' : '') + '> Som de sinos e brilho mágico</label>' +
+          '</div>' +
+        '</div>' +
+        '<label class="field"><span>Mensagem do botão "Garantir meu presente pelo WhatsApp"</span><input data-noel="mensagem" value="' + v('mensagem') + '" placeholder="Olá! Tirei *{presente}* no saco do Papai Noel do site 🎅🎁 (código {codigo}). Quero escolher meu iPhone!">' +
+          '<small class="hint">{presente} vira o presente e {codigo} o código do cliente. Em branco usa a mensagem padrão.</small></label>' +
+        '<div class="pub-act"><a class="btn btn-ink" href="index.html?preview=1&noel=1" target="_blank" rel="noopener">▶ Testar a animação no site</a></div>' +
+        '<p class="hint">O teste usa o rascunho deste painel e não guarda presente. Para valer para os clientes, ligue a chave e publique. Antes de entregar o presente, confira o código NOEL que chegou na mensagem do cliente.</p>' +
+      '</div>';
+  }
+
+  function ligarPapaiNoel(el) {
+    const box = $('.noel-admin', el);
+    if (!box) return;
+    // grava a configuração completa na primeira mudança (o padrão do código não muda o que está no ar)
+    const config = () => (cat.papaiNoel = Object.assign(clone(RB.PAPAI_NOEL_PADRAO), cat.papaiNoel || {}));
+    const ajustar = () => {
+      const pn = RB.configNoel(cat);
+      const vivos = (pn.presentes || []).map((p, i) => ({ p, i })).filter((x) => String(x.p.nome || '').trim());
+      const pesos = RB.pesosNoel(vivos.map((x) => x.p));
+      const total = pesos.reduce((a, b) => a + b, 0) || 1;
+      $$('[data-pct]', box).forEach((b) => { b.textContent = ''; });
+      vivos.forEach((x, k) => { const b = $('[data-pct="' + x.i + '"]', box); if (b) b.textContent = Math.round((pesos[k] / total) * 100) + '%'; });
+      const fim = pn.fim || RB.fimSugerido('natal');
+      const dataFim = fim ? fim.slice(8, 10) + '/' + fim.slice(5, 7) + ' às ' + (fim.slice(11, 16) || '23:59') : '';
+      $('#noel-status', box).innerHTML = !pn.ativo ? '⚪ Desligado: o Papai Noel não aparece no site.'
+        : !vivos.length ? '🟡 Ligado, mas sem nenhum presente: escreva pelo menos um.'
+          : fim && Date.now() > new Date(fim).getTime() ? '🟡 Ligado, mas a data final já passou. Mude o "Termina em".'
+            : '🟢 Ligado até ' + dataFim + ' com ' + vivos.length + ' presente' + (vivos.length > 1 ? 's' : '') + ': aparece para os clientes depois de publicar.';
+    };
+    $$('[data-noel]', box).forEach((inp) => {
+      const ev = inp.type === 'checkbox' ? 'change' : 'input';
+      inp.addEventListener(ev, () => {
+        config()[inp.dataset.noel] = inp.type === 'checkbox' ? inp.checked : inp.value;
+        salvar(); ajustar();
+      });
+    });
+    $$('[data-pres]', box).forEach((inp) => inp.addEventListener('input', () => {
+      const lista = [0, 1, 2, 3, 4].map((i) => {
+        const nome = $('[data-pres="' + i + '"][data-campo="nome"]', box).value;
+        const ch = $('[data-pres="' + i + '"][data-campo="chance"]', box).value.trim();
+        return { nome, chance: ch === '' ? '' : Math.max(0, Number(ch.replace(',', '.')) || 0) };
+      });
+      config().presentes = lista;
+      salvar(); ajustar();
+    }));
+    ajustar();
   }
 
   /* ---------- Textos do site ---------- */

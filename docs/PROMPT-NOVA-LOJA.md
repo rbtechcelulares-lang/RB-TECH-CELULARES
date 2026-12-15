@@ -17,7 +17,7 @@ Não crie do zero. Use como modelo o repositório público
 1. Crie um repositório novo para a loja (nome abaixo) com uma cópia desse modelo. Copie os
    arquivos; não faça fork nem traga o histórico de commits.
 2. Leia o `README.md`, `index.html`, `catalogo.html`, `admin.html`, `assets/js/core.js`,
-   `assets/js/app.js`, `assets/js/admin.js`, `assets/css/style.css`, `assets/css/admin.css`,
+   `assets/js/app.js`, `assets/js/admin.js`, `assets/js/papai-noel.js`, `assets/css/style.css`, `assets/css/admin.css`,
    `api/chat.js`, `api/publicar.js`, `data/catalogo.json`, a pasta `supabase/` e
    `.claude/skills/cadastrar-iphone/SKILL.md` antes de mudar qualquer coisa.
 3. Troque a marca e os dados conforme a seção "O que trocar". Não mude a lógica das funções.

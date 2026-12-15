@@ -80,6 +80,7 @@
     registrarVisita();
     rota();
     menuReparo();
+    papaiNoel();
     boasVindas();
     agendarPopup();
     campanha();
@@ -89,7 +90,8 @@
   /* ---------- Boas-vindas: reparo ou ver celulares ---------- */
   function boasVindas() {
     const r = cat.reparos || {};
-    if (r.ativo === false || !r.boasVindas || preview || location.hash.startsWith('#p/')) return;
+    if (r.ativo === false || !r.boasVindas || preview || noelTocando || location.hash.startsWith('#p/')) return; // o Papai Noel tem a vez
+    try { if (sessionStorage.getItem('rbtech_noel_visto')) return; } catch (e) { /* ignora */ } // o Noel já recebeu o cliente nesta visita
     const chave = 'rbtech_bv';
     try {
       if (r.frequencia === 'dia' && localStorage.getItem(chave) === new Date().toDateString()) return;
@@ -462,7 +464,7 @@
       lista.scrollTop = lista.scrollHeight;
       let resposta, zap = '', dados = {};
       try {
-        const r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensagens: msgs.slice(-8), memoria: { entrada: entradaMem, anterior, contato: contato ? { nome: contato.nome, whatsapp: !!contato.whatsapp } : null, cupom: cupomSalvo() ? { codigo: cupomSalvo().codigo } : null } }) });
+        const r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensagens: msgs.slice(-8), memoria: { entrada: entradaMem, anterior, contato: contato ? { nome: contato.nome, whatsapp: !!contato.whatsapp } : null, cupom: cupomSalvo() ? { codigo: cupomSalvo().codigo } : null, presente: presenteRevelado() ? { nome: presenteRevelado().nome, codigo: presenteRevelado().codigo } : null } }) });
         const d = await r.json().catch(() => ({}));
         dados = d;
         if (d.entrada && d.entrada.modelo) { entradaMem = d.entrada; anterior = false; }
@@ -562,6 +564,214 @@
     if (c.vendas !== false && !preview) avisosDeVenda(c);
   }
 
+  /* ---------- Papai Noel de Natal: animação 3D e presente sorteado (admin › Promoções) ---------- */
+  // Cada cliente tira um presente (um só por aparelho). Na pré-visualização do admin, ?noel=1 testa sem guardar.
+  const NOEL_VERSAO = '20261215a';
+  let noelTocando = false;
+  const presenteRevelado = () => { const p = RB.presenteNoel(cat); return p && p.revelado ? p : null; };
+
+  function papaiNoel() {
+    const teste = preview && params.has('noel');
+    const c = RB.noelAtivo(cat, teste);
+    if (!c) return;
+    botaoNoel(c, teste);
+    if (teste) { noelTocando = true; setTimeout(() => abrirNoel(c, { teste: true }), 500); return; }
+    let visto = false;
+    try { visto = !!sessionStorage.getItem('rbtech_noel_visto'); } catch (e) { /* sem storage */ }
+    const p = RB.presenteNoel(cat);
+    const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // toca sozinho na primeira visita (até o cliente ver o presente); depois fica só o botão
+    if (c.auto === false || preview || visto || (p && p.revelado) || calmo || location.hash.startsWith('#p/')) return;
+    noelTocando = true;
+    setTimeout(() => { if (!document.getElementById('rb-noel')) abrirNoel(c, {}); }, 1200);
+  }
+
+  function botaoNoel(c, teste) {
+    let b = document.getElementById('noel-fab');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.id = 'noel-fab'; b.className = 'noel-fab';
+      document.body.appendChild(b);
+      b.addEventListener('click', () => {
+        const p = teste ? null : presenteRevelado();
+        if (p) cartaoNoel(c, p, null, null, teste);
+        else abrirNoel(c, { gesto: true, teste });
+      });
+    }
+    const p = teste ? null : presenteRevelado();
+    b.classList.toggle('ganhou', !!p);
+    b.innerHTML = p
+      ? '<span class="noel-fab-ic" aria-hidden="true">🎁</span><span><b>Meu presente</b><small>' + esc(p.nome) + '</small></span>'
+      : '<span class="noel-fab-ic" aria-hidden="true">🎅</span><span><b>Ganhe um presente</b><small>do Papai Noel</small></span>';
+  }
+
+  async function abrirNoel(c, o) {
+    if (document.getElementById('rb-noel')) return;
+    noelTocando = true;
+    let somLigado = c.som !== false;
+    try { const s = localStorage.getItem('rbtech_noel_som'); if (s && somLigado) somLigado = s === '1'; } catch (e) { /* ignora */ }
+    // o navegador só deixa tocar som depois de um toque: libera aqui, antes de baixar a cena
+    let audio = null;
+    if (o.gesto && c.som !== false) {
+      try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { audio = new AC(); audio.resume().catch(() => {}); } } catch (e) { audio = null; }
+    }
+    try { sessionStorage.setItem('rbtech_noel_visto', '1'); } catch (e) { /* ignora */ }
+    // o presente é sorteado uma vez só: fechar antes de ver e abrir de novo não troca o presente
+    let presente = o.teste ? null : RB.presenteNoel(cat);
+    if (!presente) { presente = RB.sortearPresente(c); if (!o.teste) RB.guardarPresente(presente); }
+
+    const el = document.createElement('div');
+    el.id = 'rb-noel'; el.className = 'noel';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Presente do Papai Noel');
+    el.innerHTML =
+      '<div class="noel-ceu" aria-hidden="true"></div>' +
+      '<div class="noel-3d" aria-hidden="true"></div>' +
+      '<div class="noel-balao" aria-hidden="true"><span>Ho ho ho! 🎄</span></div>' +
+      '<p class="noel-chegando">🎄 O Papai Noel está chegando…</p>' +
+      '<div class="noel-topo">' +
+        (c.som !== false ? '<button type="button" class="noel-bt noel-som" aria-label="Ligar ou desligar o som" aria-pressed="' + somLigado + '">' + (somLigado ? '🔊' : '🔇') + '</button>' : '') +
+        '<button type="button" class="noel-bt noel-pular">Pular ⏭</button>' +
+        '<button type="button" class="noel-bt noel-x" aria-label="Fechar">✕</button>' +
+      '</div>' +
+      '<div class="noel-acao" hidden>' +
+        '<h2>' + RB.formatar(cat, c.titulo || '') + '</h2>' +
+        (c.texto ? '<p>' + RB.formatar(cat, c.texto) + '</p>' : '') +
+        '<button type="button" class="rbp-btn noel-tirar">🎁 Tirar meu presente</button>' +
+      '</div>';
+    document.body.appendChild(el);
+    document.body.classList.add('no-scroll');
+    requestAnimationFrame(() => el.classList.add('on'));
+    if (!o.teste) RB.registrar(cat, 'popup', { origem: 'papai-noel', detalhe: o.gesto ? 'abriu pelo botão' : 'abriu sozinho' });
+
+    let ctl = null, fechado = false;
+    const tecla = (e) => { if (e.key === 'Escape') fechar(); };
+    function fechar() {
+      if (fechado) return;
+      fechado = true;
+      if (ctl) ctl.destruir();
+      if (audio) audio.close().catch(() => {});
+      el.remove();
+      const card = document.getElementById('rb-noel-card');
+      if (card) card.remove();
+      document.body.classList.remove('no-scroll');
+      document.removeEventListener('keydown', tecla);
+      noelTocando = false;
+      botaoNoel(c, o.teste);
+    }
+    document.addEventListener('keydown', tecla);
+    $('.noel-x', el).addEventListener('click', fechar);
+    const acao = $('.noel-acao', el);
+    const mostrarAcao = () => {
+      if (fechado || el.classList.contains('tirando')) return;
+      acao.hidden = false;
+      $('.noel-pular', el).hidden = true;
+      try { $('.noel-tirar', el).focus({ preventScroll: true }); } catch (e) { /* ignora */ }
+    };
+    $('.noel-pular', el).addEventListener('click', () => { if (ctl) ctl.pular(); else mostrarAcao(); });
+    const botaoSom = $('.noel-som', el);
+    if (botaoSom) botaoSom.addEventListener('click', () => {
+      somLigado = !somLigado;
+      botaoSom.textContent = somLigado ? '🔊' : '🔇';
+      botaoSom.setAttribute('aria-pressed', String(somLigado));
+      try { localStorage.setItem('rbtech_noel_som', somLigado ? '1' : '0'); } catch (e) { /* ignora */ }
+      if (ctl) ctl.ligarSom(somLigado);
+    });
+    // o primeiro toque na tela libera o som que o navegador segurou
+    el.addEventListener('pointerdown', () => { if (ctl) ctl.retomarSom(); }, { passive: true });
+
+    const revelar = () => {
+      if (fechado) return;
+      if (!o.teste) {
+        presente.revelado = true;
+        RB.guardarPresente(presente);
+        RB.registrar(cat, 'popup', { origem: 'papai-noel', detalhe: ('ganhou ' + presente.codigo + ' · ' + presente.nome).slice(0, 190) });
+      }
+      el.classList.add('aberto');
+      setTimeout(() => { if (!fechado) cartaoNoel(c, presente, el, fechar, o.teste); }, 260);
+    };
+    $('.noel-tirar', el).addEventListener('click', () => {
+      acao.hidden = true;
+      el.classList.add('tirando');
+      if (ctl) ctl.tirar();
+      else setTimeout(revelar, 1500); // sem 3D: a caixa treme e abre (CSS)
+    });
+
+    try {
+      const mod = await import(new URL('assets/js/papai-noel.js?v=' + NOEL_VERSAO, document.baseURI).href);
+      if (fechado) return;
+      if (!mod.suportado()) throw new Error('Sem WebGL');
+      ctl = mod.iniciar($('.noel-3d', el), {
+        cor: presente.cor, som: somLigado, audio,
+        balao: $('.noel-balao', el),
+        aoPousar: mostrarAcao, aoAbrir: revelar,
+        debug: params.has('noeldebug')
+      });
+      el.classList.add('pronto');
+    } catch (e) {
+      console.warn('Papai Noel 3D indisponível:', e);
+      if (fechado) return;
+      el.classList.add('sem3d');
+      setTimeout(mostrarAcao, 1600);
+    }
+  }
+
+  // Nome do presente com o emoji do começo (se tiver) separado, grande e colorido em cima
+  let reEmoji = null;
+  try { reEmoji = new RegExp('^((?:\\p{Extended_Pictographic}|\\p{Regional_Indicator})(?:\\uFE0F|\\u200D|\\p{Extended_Pictographic}|\\p{Emoji_Modifier}|\\p{Regional_Indicator})*)\\s*(.*)$', 'u'); } catch (e) { /* navegador antigo: sem separar */ }
+  function nomePresente(nome, id) {
+    const m = reEmoji ? String(nome).match(reEmoji) : null;
+    return (m && m[2] ? '<span class="noel-emoji" aria-hidden="true">' + m[1] + '</span>' : '') +
+      '<h2 id="' + id + '">' + esc(m && m[2] ? m[2] : nome) + '</h2>';
+  }
+
+  // Cartão com o presente: por cima da animação (overlay) ou sozinho, pelo botão "Meu presente"
+  function cartaoNoel(c, p, overlay, fecharOverlay, teste) {
+    const antigo = document.getElementById('rb-noel-card');
+    if (antigo) antigo.remove();
+    const msg = String(c.mensagem || 'Olá! Tirei *{presente}* no saco do Papai Noel do site 🎅🎁 (código {codigo}). Quero escolher meu iPhone!')
+      .replace(/\{presente\}/g, p.nome).replace(/\{codigo\}/g, p.codigo);
+    const box = document.createElement('div');
+    box.id = 'rb-noel-card';
+    box.className = 'rbp noel-card' + (overlay ? ' sobre' : '');
+    box.innerHTML = (overlay ? '' : '<div class="rbp-back" data-x></div>') +
+      '<div class="rbp-box" role="dialog" aria-modal="true" aria-labelledby="noel-card-t">' +
+        '<button type="button" class="rbp-close" data-x aria-label="Fechar">×</button>' +
+        '<div class="rbp-body">' +
+          '<span class="rbp-selo">🎅 Presente do Papai Noel</span>' +
+          '<p class="noel-ganhou">' + (teste ? 'Teste do admin · o cliente veria' : 'Você ganhou') + '</p>' +
+          nomePresente(p.nome, 'noel-card-t') +
+          (c.regra ? '<p class="rbp-txt">' + RB.formatar(cat, c.regra) + '</p>' : '') +
+          '<div class="rbp-cupom"><span>Código</span><strong>' + esc(p.codigo) + '</strong><button type="button" data-copiar>Copiar</button></div>' +
+          '<a class="rbp-btn noel-ver" href="' + esc(linkPagina('catalogo.html?cat=iphone')) + '">📱 Escolher meu iPhone</a>' +
+          '<a class="noel-whats" href="' + esc(RB.linkWhats(cat, msg)) + '" target="_blank" rel="noopener">Garantir meu presente pelo WhatsApp</a>' +
+          '<p class="noel-nota">O presente fica salvo neste aparelho e vai junto na proposta do iPhone que você enviar pelo WhatsApp.</p>' +
+          (overlay ? '' : '<button type="button" class="rbp-no" data-rever>▶ Ver o Papai Noel de novo</button>') +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(box);
+    if (!overlay) document.body.classList.add('no-scroll');
+    const tecla = (e) => { if (e.key === 'Escape') fechar(); };
+    function fechar() {
+      box.remove();
+      document.removeEventListener('keydown', tecla);
+      if (fecharOverlay) fecharOverlay(); else document.body.classList.remove('no-scroll');
+    }
+    document.addEventListener('keydown', tecla);
+    $$('[data-x]', box).forEach((b) => b.addEventListener('click', fechar));
+    const cp = $('[data-copiar]', box);
+    cp.addEventListener('click', () => {
+      const ok = () => { cp.textContent = 'Copiado!'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(p.codigo).then(ok, ok); else ok();
+    });
+    $('.noel-whats', box).addEventListener('click', () => { if (!teste) RB.registrar(cat, 'whatsapp', { origem: 'papai-noel', detalhe: p.codigo }); });
+    $('.noel-ver', box).addEventListener('click', (e) => {
+      if (pagina === 'catalogo') { e.preventDefault(); fechar(); location.href = $('.noel-ver', box).href; }
+    });
+    const rever = $('[data-rever]', box);
+    if (rever) rever.addEventListener('click', () => { fechar(); abrirNoel(c, { gesto: true, teste }); });
+    try { $('.noel-ver', box).focus({ preventScroll: true }); } catch (e) { /* ignora */ }
+  }
+
   function avisosDeVenda(bf) {
     const pool = todos().filter((p) => RB.ehIphone(p));
     if (!pool.length) return;
@@ -572,7 +782,7 @@
     const intervalo = Math.max(8, Number(bf.intervalo) || 18) * 1000;
     let timer;
     const mostrar = () => {
-      if (!$('#sheet').hidden || document.getElementById('rb-popup') || document.getElementById('rb-aviso') || document.getElementById('rb-bv')) { timer = setTimeout(mostrar, 4000); return; }
+      if (!$('#sheet').hidden || document.getElementById('rb-popup') || document.getElementById('rb-aviso') || document.getElementById('rb-bv') || noelTocando || document.getElementById('rb-noel-card')) { timer = setTimeout(mostrar, 4000); return; }
       const p = pool[Math.floor(Math.random() * pool.length)];
       const min = 2 + Math.floor(Math.random() * 38);
       box.innerHTML = '<span class="bv-img">' + RB.imagemProduto(p, true) + '</span>' +
@@ -615,7 +825,7 @@
       // não cobre a conversa: espera o cliente fechar o chat
       // (nem a proposta pronta do chat)
       const propostaAberta = !$('#sheet').hidden && $('#sheet-body').classList.contains('pc-modo');
-      if (document.body.classList.contains('rbc-aberto') || propostaAberta || document.getElementById('rb-bv')) return setTimeout(mostrar, 3000);
+      if (document.body.classList.contains('rbc-aberto') || propostaAberta || document.getElementById('rb-bv') || noelTocando || document.getElementById('rb-noel-card')) return setTimeout(mostrar, 3000);
       // a pré-visualização do admin (?popup=1) não conta como "já visto"
       if (!forcar) {
         try {
@@ -1176,6 +1386,7 @@
         '</div>' +
         '<div class="pay"><h4 class="sim-h">Como você quer pagar?</h4><div id="pc-pag">' + pagamento() + '</div>' +
           (descCupom > 0 ? '<div class="cupom-ativo">🎟️ Você economizou <b>' + money(descCupom) + '</b> com o cupom <b>' + esc(cupom.codigo) + '</b></div>' : '') +
+          (RB.ehIphone(p) && presenteRevelado() ? '<div class="cupom-ativo noel-linha">🎅 Seu presente do Papai Noel vem junto: <b>' + esc(presenteRevelado().nome) + '</b></div>' : '') +
           '<div class="pc-contato">' +
             '<label class="field nome-cli"><span>Seu nome completo</span><input id="nome-cli" autocomplete="name" autocapitalize="words" placeholder="Ex.: Maria da Silva" value="' + esc(nomeP) + '"></label>' +
             '<label class="field nome-cli"><span>Seu WhatsApp</span><input id="fone-cli" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(48) 99999-8888" value="' + esc(foneFmt(foneP)) + '"></label>' +
@@ -1200,6 +1411,8 @@
       else if (st.parcela === 0) l.push('💳 ' + tipo + ': ' + money(pix) + ' à vista (Pix/dinheiro)');
       else { const x = lista.find((y) => y.n === st.parcela); l.push('💳 ' + tipo + ': ' + x.n + 'x de ' + money(x.parcela) + ' no cartão'); }
       if (cupom && !(descCupom > 0)) l.push('', '🎟️ *Cupom:* ' + cupom.codigo);
+      const noel = presenteRevelado();
+      if (noel && RB.ehIphone(p)) l.push('', '🎅 *Presente do Papai Noel:* ' + noel.nome + ' (código ' + noel.codigo + ')');
       return l.join('\n');
     };
     const btn = $('#enviar', body), campo = $('#nome-cli', body), campoFone = $('#fone-cli', body);
@@ -1383,6 +1596,8 @@
     }
 
     const pode = !(entrada.usar && (!r || r.recusado));
+    const noel = RB.ehIphone(p) ? presenteRevelado() : null;
+    if (noel) html += '<div class="cupom-ativo noel-linha">🎅 Seu presente do Papai Noel vem junto: <b>' + esc(noel.nome) + '</b></div>';
     if (cupom) html += '<div class="cupom-ativo">🎟️ Cupom <b>' + esc(cupom.codigo) + '</b> ativado · ' +
       (descCupom > 0 ? 'desconto de <b>' + money(descCupom) + '</b> já aplicado nos valores acima' : 'será aplicado no atendimento') + '</div>';
     html += '<label class="field nome-cli"><span>Seu nome completo</span>' +
@@ -1485,6 +1700,8 @@
       linhas.push('💳 ' + tipo + ': ' + money(valor) + ' · quero ver as formas de pagamento');
     }
     if (cupom && !(descCupom > 0)) linhas.push('', '🎟️ *Cupom:* ' + cupom.codigo + (cupom.titulo ? ' (' + cupom.titulo + ')' : ''));
+    const noel = presenteRevelado();
+    if (noel && RB.ehIphone(p)) linhas.push('', '🎅 *Presente do Papai Noel:* ' + noel.nome + ' (código ' + noel.codigo + ')');
     return linhas.join('\n');
   }
 })();

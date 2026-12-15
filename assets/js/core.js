@@ -484,6 +484,64 @@
     return Object.assign({ id: tema }, CAMPANHAS[tema], { fim, texto: (mesma && c.texto) || CAMPANHAS[tema].texto, intervalo: c.intervalo, vendas: c.vendas, cidades: c.cidades });
   }
 
+  /* ---------- Papai Noel de Natal: animação 3D e presente sorteado para cada cliente ---------- */
+  const NOEL_KEY = 'rbtech_presente_noel';
+  const PAPAI_NOEL_PADRAO = {
+    ativo: false,
+    titulo: 'O Papai Noel passou na *RB Tech*!',
+    texto: 'Ele trouxe um presente para você. Toque no botão e veja o que sai do saco!',
+    regra: 'Válido na compra de um iPhone na RB Tech até 24/12. Um presente por cliente.',
+    fim: '', // vazio = até 24/12 às 23:59
+    auto: true, // toca sozinho quando o cliente entra (até ele tirar o presente)
+    som: true,
+    mensagem: '',
+    presentes: [
+      { nome: '🎧 Fone Bluetooth', chance: 20 },
+      { nome: '🔋 Carregador portátil (power bank)', chance: 20 },
+      { nome: '🔊 Caixinha de som Bluetooth', chance: 20 },
+      { nome: '🧲 Capinha MagSafe premium', chance: 20 },
+      { nome: '💸 R$ 100 de desconto', chance: 20 }
+    ]
+  };
+  const configNoel = (cat) => Object.assign({}, PAPAI_NOEL_PADRAO, (cat && cat.papaiNoel) || {});
+  // peso de cada presente no sorteio (chance em branco = 1; tudo zerado = todos iguais)
+  function pesosNoel(lista) {
+    const p = lista.map((x) => { const n = Number(String(x.chance == null ? '' : x.chance).replace(',', '.')); return String(x.chance == null ? '' : x.chance).trim() === '' || isNaN(n) ? 1 : Math.max(0, n); });
+    return p.some((n) => n > 0) ? p : p.map(() => 1);
+  }
+  // configuração que vale agora (ou null). forcar = testar pelo admin mesmo desligado
+  function noelAtivo(cat, forcar) {
+    const c = configNoel(cat);
+    if (!forcar && !c.ativo) return null;
+    const fim = c.fim || fimSugerido('natal');
+    if (!forcar && fim && Date.now() > new Date(fim).getTime()) return null; // acabou: some sozinho
+    const presentes = (c.presentes || []).filter((p) => p && String(p.nome || '').trim());
+    if (!presentes.length) return null;
+    return Object.assign({}, c, { fim, presentes, id: 'noel-' + String(fim || new Date().getFullYear()).slice(0, 4) });
+  }
+  function sortearPresente(c) {
+    const lista = c.presentes, pesos = pesosNoel(lista);
+    const total = pesos.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total, i = 0;
+    while (i < lista.length - 1 && r >= pesos[i]) { r -= pesos[i]; i++; }
+    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let cod = '';
+    for (let k = 0; k < 4; k++) cod += letras[Math.floor(Math.random() * letras.length)];
+    return { nome: String(lista[i].nome).trim(), codigo: 'NOEL-' + cod, cor: Math.floor(Math.random() * 5), campanha: c.id, revelado: false, quando: Date.now() };
+  }
+  // presente deste aparelho na campanha atual (sorteado uma vez; revelado = já viu o que ganhou)
+  function presenteNoel(cat) {
+    const c = noelAtivo(cat);
+    if (!c) return null;
+    try {
+      const p = JSON.parse(localStorage.getItem(NOEL_KEY) || 'null');
+      return p && p.nome && p.campanha === c.id ? p : null;
+    } catch (e) { return null; }
+  }
+  function guardarPresente(p) {
+    try { localStorage.setItem(NOEL_KEY, JSON.stringify(p)); } catch (e) { /* sem storage */ }
+  }
+
   function campanhaVigente(pp) {
     if (!pp || !pp.ativo) return false;
     const hoje = new Date();
@@ -587,6 +645,7 @@
     money, esc, lerRascunho, carregarCatalogo,
     TEXTOS, texto, formatar, registrar, salvarCliente, limparSupabase, abrirAviso, cabecalhosSupabase, campanhaVigente, abrirPopup,
     CAMPANHAS, fimSugerido, configCampanha, campanhaAtiva, formatoFoto, ajustarFoto,
+    PAPAI_NOEL_PADRAO, configNoel, pesosNoel, noelAtivo, sortearPresente, presenteNoel, guardarPresente,
     avaliar, fmtGB, parcelas, valorPix, linkWhats, batTexto, batNumero, CATEGORIAS, categoria, ehIphone, ehMac, ehNovo, garantia, noTopo, naVitrine, noCatalogo, ativo, emPromocao, sobEncomenda, nomeProduto, phoneSVG, produtoSVG, fotoModelo, coresDoModelo, imagemProduto, sha256
   };
 })(window);

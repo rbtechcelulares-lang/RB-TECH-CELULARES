@@ -70,6 +70,14 @@ function avaliar(cat, entrada) {
   return { modelo: modelo.nome + ' ' + gb + 'GB', pre_avaliacao: brl(Math.max(0, base - desconto)), observacao: av.observacao || 'Valor confirmado na loja após o teste.' };
 }
 
+// Papai Noel do site: ligado no admin e dentro da data (vazio = até 24/12, horário de Brasília)
+function noelAtivoAgora(cat) {
+  const pn = cat.papaiNoel || {};
+  const fim = new Date(pn.fim ? (/[zZ]|[+-]\d\d:?\d\d$/.test(pn.fim) ? pn.fim : pn.fim + '-03:00') : new Date().getFullYear() + '-12-24T23:59:00-03:00');
+  const presentes = (pn.presentes || []).map((x) => String((x && x.nome) || '').trim()).filter(Boolean);
+  return pn.ativo && presentes.length && Date.now() < fim.getTime() ? { fim, presentes, regra: pn.regra } : null;
+}
+
 function sistema(cat) {
   const l = cat.loja || {};
   const ch = cat.chat || {};
@@ -78,6 +86,7 @@ function sistema(cat) {
   // a data vem do admin sem fuso (horário de Brasília)
   const fimBf = bf.fim ? new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(bf.fim) ? bf.fim : bf.fim + '-03:00') : null;
   const bfAtiva = bf.ativo && (!fimBf || Date.now() < fimBf.getTime());
+  const noel = noelAtivoAgora(cat); // Papai Noel do site: cada cliente tira um presente surpresa
   const produtos = (cat.produtos || []).filter(ativo).map((p) =>
     nome(p) + '|' + (p.cor || '') + '|' + (/semi/i.test(p.condicao || '') ? 'semi' : 'novo') + '|' + (ehIphone(p) ? bateria(p, cat) : (p.specs || '')) +
     '|' + brl(p.preco) + (p.precoAntigo > p.preco ? ' (antes ' + brl(p.precoAntigo) + ')' : '') +
@@ -131,6 +140,11 @@ function sistema(cat) {
     bfAtiva
       ? '- BLACK FRIDAY ATIVA' + (fimBf ? ' até ' + fimBf.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '') +
         '. Crie senso de urgência de forma honesta: as condições valem só até essa data e o estoque é limitado. Nunca invente quantidades em estoque nem vendas.'
+      : '',
+    noel
+      ? '- PAPAI NOEL DO SITE (até ' + noel.fim.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short' }) + '): no site, cada cliente toca no botão "Ganhe um presente" (🎅, no canto da tela) e o Papai Noel tira do saco um presente surpresa, sorteado entre: ' + noel.presentes.join('; ') + '. ' +
+        (noel.regra ? 'Regra: ' + String(noel.regra).replace(/\*/g, '') + ' ' : 'Vale na compra de um iPhone. ') +
+        'Se a MEMÓRIA DO CLIENTE trouxer o presente dele, lembre que ele vem junto na compra do iPhone. Se o cliente ainda não tirou, convide uma vez a tocar no botão do Papai Noel. Nunca prometa um presente específico: é sorteio.'
       : '',
     '',
     'LOJA',
@@ -382,7 +396,11 @@ module.exports = async (req, res) => {
     ? 'O cliente tem o cupom ' + cupom.codigo + ' salvo: ' + (cupom.tipo === 'pct' ? cupom.valor + '% de desconto' : brl(cupom.valor) + ' de desconto') +
       (cupom.em === 'iphone' ? ' (só em iPhones)' : '') + '. As ferramentas proposta_compra e proposta_troca já aplicam esse desconto.'
     : 'O cliente não tem cupom de desconto salvo.';
-  const memoria = 'MEMÓRIA DO CLIENTE\n' + memContato + '\n' + memCupom + '\n' + (!ent
+  const p0 = mem.presente && typeof mem.presente === 'object' && typeof mem.presente.nome === 'string' ? mem.presente : null;
+  const memPresente = p0 && noelAtivoAgora(cat)
+    ? 'O cliente já tirou o presente do Papai Noel no site: ' + p0.nome.slice(0, 60) + ' (código ' + String(p0.codigo || '').replace(/[^A-Z0-9-]/gi, '').slice(0, 12) + '). Ele vem junto na compra do iPhone: lembre disso ao fechar.\n'
+    : '';
+  const memoria = 'MEMÓRIA DO CLIENTE\n' + memContato + '\n' + memCupom + '\n' + memPresente + (!ent
     ? 'Primeira conversa: ainda não sabemos se ele tem iPhone de entrada. Siga o passo 1 quando ele perguntar por um iPhone.'
     : mem.anterior
       ? 'Em uma conversa anterior o cliente informou este iPhone de entrada: ' + descricao + '. O site abriu esta conversa nova com "Olá, que bom ter você aqui novamente", sem falar da entrada. Quando o cliente perguntar por um iPhone ou valores, pergunte de forma natural se ele ainda vai dar esse aparelho de entrada antes de mandar valores: se confirmar, use proposta_troca com ele e mande só a diferença; se não, trate como compra direta (ou pegue o novo aparelho de entrada). Para outros assuntos (reparo, endereço etc.) não toque no assunto da entrada.'
