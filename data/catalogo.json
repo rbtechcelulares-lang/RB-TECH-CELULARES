@@ -549,7 +549,7 @@
       "categoria": "iphone",
       "specs": "",
       "topo": false,
-      "vitrine": false,
+      "vitrine": true,
       "prazo": "1 a 2 dias"
     },
     {
@@ -607,7 +607,7 @@
       "preco": 1699,
       "precoAntigo": 0,
       "garantia": "90 dias",
-      "destaque": false,
+      "destaque": true,
       "disponivel": false,
       "fotos": [],
       "observacoes": "Consulte as cores disponíveis pelo WhatsApp.",
@@ -641,7 +641,7 @@
       "categoria": "iphone",
       "specs": "",
       "topo": false,
-      "vitrine": false,
+      "vitrine": true,
       "prazo": ""
     },
     {
